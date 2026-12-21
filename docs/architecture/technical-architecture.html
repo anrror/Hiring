@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InterviewOS · 技术架构图</title>
+  <style>
+    :root { --navy:#0b1f3a; --ink:#172033; --muted:#64708a; --line:#dfe7f2; --bg:#f4f7fb; --teal:#0f766e; --teal-soft:#e8f7f3; --gold:#8a5a00; --gold-soft:#fff7e6; --red:#a3281c; --red-soft:#feeceb; --blue-soft:#eaf2ff; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; padding:0; }
+    body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg); }
+    .page { width:1600px; min-height:1200px; padding:40px 48px 28px; background:linear-gradient(180deg,#f7f9fc 0%,#eef3f9 100%); position:relative; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+    .eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:2px; }
+    h1 { font-size:31px; color:var(--navy); margin:6px 0 6px; }
+    .sub { color:var(--muted); font-size:13px; max-width:1040px; line-height:1.6; }
+    .tag { background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:12px; color:var(--navy); font-weight:700; }
+    .tier { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:11px 15px 13px; margin-bottom:10px; box-shadow:0 6px 18px rgba(15,23,42,.04); }
+    .tier-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+    .tier-head .n { width:22px; height:22px; border-radius:7px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; }
+    .tier-head .t { font-size:13px; font-weight:800; color:var(--navy); }
+    .tier-head .h { font-size:11px; color:var(--muted); margin-left:auto; }
+    .grid { display:grid; gap:9px; }
+    .g4 { grid-template-columns:repeat(4,1fr); } .g5 { grid-template-columns:repeat(5,1fr); } .g3 { grid-template-columns:repeat(3,1fr); } .g6 { grid-template-columns:repeat(6,1fr); }
+    .box { background:#fff; border:1px solid var(--line); border-radius:11px; padding:9px 11px; min-height:66px; }
+    .box .bt { font-size:12px; font-weight:800; color:var(--navy); margin-bottom:4px; }
+    .box .bd { font-size:10.5px; color:var(--muted); line-height:1.55; }
+    .box.teal { background:var(--teal-soft); border-color:#bfe6de; }
+    .box.gold { background:var(--gold-soft); border-color:#f0d8ab; }
+    .box.blue { background:var(--blue-soft); border-color:#cbd9f0; }
+    .box.red { background:var(--red-soft); border-color:#f2c6c1; }
+    .mono { font-family:Consolas,"Courier New",monospace; font-size:10px; color:#3e5068; }
+    .pill { display:inline-block; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px; margin-left:4px; }
+    .have { background:#0f766e; color:#fff; } .mock { background:#fff7e6; color:#8a5a00; border:1px solid #f0d8ab; } .todo { background:#fff; color:#64708a; border:1px solid #dfe7f2; }
+    .connector { text-align:center; color:#93a3b8; font-size:10px; letter-spacing:1px; margin:0 0 8px; }
+    .side-note { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-top:8px; }
+    .note { background:#fff; border:1px dashed #cfd9e8; border-radius:10px; padding:8px 10px; font-size:10.5px; color:#46556d; line-height:1.55; }
+    .note b { color:var(--navy); }
+    .foot { display:flex; justify-content:space-between; color:#93a3b8; font-size:10px; margin-top:10px; }
+    .stack { display:grid; grid-template-columns:1.1fr 1.1fr 1.1fr 1fr; gap:9px; }
+    .vline { display:flex; align-items:center; justify-content:center; color:#9aa9bd; font-size:11px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow">INTERVIEWOS · TECHNICAL ARCHITECTURE · V3.0</div>
+      <h1>技术架构：单体 Node 服务 + SQLite，向生产可替换</h1>
+      <div class="sub">零 npm 依赖的本地 MVP：Node 24 http 服务 + node:sqlite + 原生 Vanilla SPA。外部 AI / ATS / 身份可开关；现在都能在 Mock 或自建模式下完整运行。</div>
+    </div>
+    <div class="tag">Node 24 · node:sqlite · zero-dependency · local-first</div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">1</div><div class="t">客户端 / 入口</div><div class="h">浏览器 SPA + 公开链接</div></div>
+    <div class="grid g6">
+      <div class="box teal"><div class="bt">Vanilla SPA <span class="pill have">已实现</span></div><div class="bd">public/app.js 单体；无框架；hash/history 路由；CSP self。</div></div>
+      <div class="box"><div class="bt">公开 careers <span class="pill have">已实现</span></div><div class="bd">/careers、/careers/:slug/jobs/:id、公开申请。</div></div>
+      <div class="box"><div class="bt">候选人同意 <span class="pill have">已实现</span></div><div class="bd">/consent/:token；分目的授权、拒绝、撤回。</div></div>
+      <div class="box"><div class="bt">管理/招聘台 <span class="pill have">已实现</span></div><div class="bd">/ai-desk、/jobs、/offers、/billing、/settings、/platform。</div></div>
+      <div class="box"><div class="bt">身份/目录 <span class="pill have">已实现（自建）</span></div><div class="bd">OIDC client、SCIM token、MFA 设置。</div></div>
+      <div class="box"><div class="bt">API 接入方 <span class="pill have">已实现</span></div><div class="bd">Api Key Bearer（scoped）；OIDC/SCIM token。</div></div>
+    </div>
+  </div>
+
+  <div class="connector">▼ HTTPS / Cookie session（HttpOnly、SameSite=Lax）或 Bearer API Key ▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">2</div><div class="t">HTTP 服务：src/server.js（单进程）</div><div class="h">路由 / 鉴权 / 静态资源 / 错误</div></div>
+    <div class="stack">
+      <div class="box blue"><div class="bt">API 网关 / 路由</div><div class="bd"><span class="mono">node:http</span> 手写路由；JSON/CSV 导出；音频 Range 流式；CSP/安全头。</div></div>
+      <div class="box blue"><div class="bt">鉴权</div><div class="bd">Cookie session（token 哈希存 DB）→ <span class="mono">getUserByToken</span>；API Key → <span class="mono">authenticateApiKey</span>；OIDC/SCIM 独立入口。</div></div>
+      <div class="box"><div class="bt">静态服务</div><div class="bd"><span class="mono">public/</span>；SPA fallback；无构建步骤。</div></div>
+      <div class="box"><div class="bt">错误边界</div><div class="bd">HttpError / BillingError / ProviderError；402 配额；502 供应商；审计失败不丢。</div></div>
+    </div>
+  </div>
+
+  <div class="connector">▼ 模块内调用（单进程、无消息队列；同步/异步函数边界） ▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">3</div><div class="t">应用服务 / 领域模块</div><div class="h">业务逻辑集中在 Node 模块</div></div>
+    <div class="grid g4">
+      <div class="box teal"><div class="bt">services.js（Evidence Core）</div><div class="bd">会话、同意、音频、转录、评估、复核、导出、审计、观察员、MFA 登录。~1700 行，当前最大模块。</div></div>
+      <div class="box"><div class="bt">recruiting.js</div><div class="bd">职位/审批/发布、渠道、候选人、申请、流程阶段。</div></div>
+      <div class="box"><div class="bt">ai.js</div><div class="bd">Job Intake / Review Brief / Screening / Copilot；agent_runs 写入；模型路由。</div></div>
+      <div class="box"><div class="bt">sourcing.js</div><div class="bd">本租户人才库检索；Sourcing Agent；不抓取。</div></div>
+      <div class="box"><div class="bt">offers.js</div><div class="bd">Offer 状态机；面试提案/确认成会话；排期。</div></div>
+      <div class="box"><div class="bt">usageView.js / usageStore.js</div><div class="bd">套餐、订阅、用量事件、额度视图、平台经营。</div></div>
+      <div class="box"><div class="bt">credits.js</div><div class="bd">周期账单行、发票、收款、平台收入、租户设置、额度软/硬停。</div></div>
+      <div class="box"><div class="bt">authExtras.js / totp.js</div><div class="bd">MFA TOTP、API Key、SSO 配置意图。</div></div>
+      <div class="box"><div class="bt">selfHosted.js</div><div class="bd">公开 careers、自建 OIDC、SCIM-like、付款意图/账本、通知 outbox。</div></div>
+      <div class="box"><div class="bt">atsConnectors.js</div><div class="bd">Greenhouse/Ashby/Moka：职位同步 + 候选人导入；缺配置 503。</div></div>
+      <div class="box"><div class="bt">providers.js</div><div class="bd">ASR（mock/OpenAI-compatible/Deepgram）、LLM（mock/OpenAI-compatible）、Agent prompt 助手。</div></div>
+      <div class="box"><div class="bt">retention.js / quota.js</div><div class="bd">过期清理；AI 配额断言。</div></div>
+    </div>
+    <div class="side-note">
+      <div class="note"><b>设计边界：</b>没有独立服务/队列；所有业务在一个 Node 进程；并发与一致性靠 SQLite 事务和幂等键。</div>
+      <div class="note"><b>当前已知短板：</b>services.js 偏大、前端 app.js 单文件偏大；生产应拆模块/服务并引入迁移工具。</div>
+      <div class="note"><b>数据访问：</b>直接 SQL（prepared statements），无 ORM；表结构由 <span class="mono">db.js</span> 启动时初始化。</div>
+    </div>
+  </div>
+
+  <div class="connector">▼ SQL（node:sqlite DatabaseSync）▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">4</div><div class="t">数据与存储</div><div class="h">当前 SQLite + 本地文件，生产需替换</div></div>
+    <div class="grid g5">
+      <div class="box teal"><div class="bt">SQLite <span class="pill have">当前</span></div><div class="bd">data/interviewos.db；WAL；外来键 ON；单机文件。</div></div>
+      <div class="box"><div class="bt">本地文件</div><div class="bd">data/uploads/{sessionId}/audio；data/tmp 上传临时；截图在 data/screenshots。</div></div>
+      <div class="box"><div class="bt">核心表</div><div class="bd">sessions / consents / audio_assets / transcripts / segments / evaluations / evaluation_items / audit_logs。</div></div>
+      <div class="box"><div class="bt">招聘表</div><div class="bd">jobs / job_postings / channels / candidates / applications / offers / interview_proposals / talent_pool。</div></div>
+      <div class="box"><div class="bt">平台表</div><div class="bd">plans / subscriptions / usage_events / invoices / invoice_lines / agent_runs / hiring_memory / api_keys / tenant_settings。</div></div>
+      <div class="box blue"><div class="bt">身份表</div><div class="bd">users（含 is_platform_admin、mfa）；auth_sessions；oidc_clients/codes；scim_tokens；session_observers。</div></div>
+      <div class="box gold"><div class="bt">账本表</div><div class="bd">payment_intents / payments / refunds / ledger_entries / notifications / applicant_consents。</div></div>
+      <div class="box red"><div class="bt">审计不可改</div><div class="bd">SQLite trigger：audit_logs 禁止 UPDATE/DELETE；agent/支付也写审计。</div></div>
+      <div class="box"><div class="bt">替换路径</div><div class="bd">PostgreSQL + 对象存储 + 迁移脚本；当前未实施。</div></div>
+      <div class="box"><div class="bt">备份/驻留</div><div class="bd">未实现生产备份、跨区驻留、字段级加密（除密钥哈希/scrypt）。</div></div>
+    </div>
+  </div>
+
+  <div class="connector">▼ 外部边界：可 Mock、可自建、真实需密钥/合同 ▼</div>
+
+  <div class="tier" style="margin-bottom:0">
+    <div class="tier-head"><div class="n">5</div><div class="t">外部依赖与配置边界</div><div class="h">不伪造：未配置就明确拒绝/标未验证</div></div>
+    <div class="grid g4">
+      <div class="box gold"><div class="bt">ASR <span class="pill have">Mock 可跑</span><span class="pill mock">真实需 Key</span></div><div class="bd">ASR_PROVIDER=mock|openai|deepgram；音频转文字；失败保留音频可重试。</div></div>
+      <div class="box gold"><div class="bt">LLM <span class="pill have">Mock 可跑</span><span class="pill mock">真实需 Key</span></div><div class="bd">LLM_PROVIDER=mock|openai；模型路由 3 个；证据 JSON 校验。</div></div>
+      <div class="box"><div class="bt">ATS <span class="pill todo">需客户账号</span></div><div class="bd">Greenhouse OAuth2 / Ashby Basic / Moka Basic；缺配置 503。</div></div>
+      <div class="box"><div class="bt">招聘平台</div><div class="bd">官网/微信自连接；BOSS/猎聘/智联需企业账号+官方 API/合作。</div></div>
+      <div class="box"><div class="bt">身份 <span class="pill have">自建</span></div><div class="bd">Cookie session；MFA TOTP；自建 OIDC 授权码（id_token 占位）；SCIM-like Users。</div></div>
+      <div class="box"><div class="bt">支付 <span class="pill have">自建账本</span></div><div class="bd">付款意图/确认/退款/ledger；无银行/支付网关。</div></div>
+      <div class="box"><div class="bt">通知 <span class="pill have">本地 outbox</span></div><div class="bd">不实际发送；可复制链接/文案。</div></div>
+      <div class="box red"><div class="bt">未完成</div><div class="bd">真实 OIDC 签名/JWKS、外部 IdP、完整 SCIM、短信/邮件、税控发票、独立专用模型训练、生产部署/数据驻留。</div></div>
+    </div>
+  </div>
+
+  <div class="foot"><span>InterviewOS AI Hiring OS · 技术架构 · 依据当前仓库实际实现；标“未完成/需 Key”的均未假装已接通</span></div>
+</div>
+</body>
+</html>

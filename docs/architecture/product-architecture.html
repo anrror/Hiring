@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InterviewOS · 产品架构图</title>
+  <style>
+    :root { --navy:#0b1f3a; --navy2:#123a66; --ink:#172033; --muted:#64708a; --line:#dfe7f2; --bg:#f4f7fb; --teal:#0f766e; --teal-soft:#e8f7f3; --gold:#8a5a00; --gold-soft:#fff7e6; --red:#a3281c; --red-soft:#feeceb; --blue-soft:#eaf2ff; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; }
+    body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg); }
+    .page { width:1600px; min-height:1200px; padding:40px 48px 30px; background:linear-gradient(180deg,#f7f9fc 0%,#eef3f9 100%); position:relative; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; }
+    .eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:2px; }
+    h1 { font-size:31px; color:var(--navy); margin:6px 0 6px; letter-spacing:-0.5px; }
+    .sub { color:var(--muted); font-size:13px; max-width:980px; line-height:1.6; }
+    .tag { background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:12px; color:var(--navy); font-weight:700; }
+    .layer { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:12px 16px 14px; margin-bottom:11px; box-shadow:0 6px 18px rgba(15,23,42,.04); }
+    .layer-head { display:flex; align-items:center; gap:9px; margin-bottom:9px; }
+    .layer-head .n { width:22px; height:22px; border-radius:7px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; }
+    .layer-head .t { font-size:13px; font-weight:800; color:var(--navy); }
+    .layer-head .h { font-size:11px; color:var(--muted); margin-left:auto; }
+    .grid { display:grid; gap:9px; }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    .g5 { grid-template-columns: repeat(5, 1fr); }
+    .g6 { grid-template-columns: repeat(6, 1fr); }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .card { background:#fff; border:1px solid var(--line); border-radius:11px; padding:10px 11px; min-height:68px; }
+    .card .ct { font-size:12.5px; font-weight:800; color:var(--navy); margin-bottom:4px; display:flex; align-items:center; gap:5px; }
+    .card .cd { font-size:10.5px; color:var(--muted); line-height:1.55; }
+    .card.teal { background:var(--teal-soft); border-color:#bfe6de; }
+    .card.gold { background:var(--gold-soft); border-color:#f0d8ab; }
+    .card.blue { background:var(--blue-soft); border-color:#cbd9f0; }
+    .card.red { background:var(--red-soft); border-color:#f2c6c1; }
+    .pill { display:inline-block; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px; margin-left:4px; }
+    .p0 { background:#0b1f3a; color:#fff; }
+    .p1 { background:#fff; color:var(--navy); border:1px solid #cbd9f0; }
+    .p2 { background:#fff; color:var(--muted); border:1px solid var(--line); }
+    .who-row { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+    .who { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 9px; }
+    .who b { font-size:11.5px; color:var(--navy); display:block; }
+    .who span { font-size:10px; color:var(--muted); }
+    .trust { display:grid; grid-template-columns:repeat(8,1fr); gap:7px; }
+    .trust div { background:#fff; border:1px dashed #cfd9e8; border-radius:9px; padding:7px 8px; font-size:10px; color:#46556d; text-align:center; }
+    .arrows { display:flex; justify-content:space-between; align-items:center; margin:0 22px 8px; color:#93a3b8; font-size:10px; letter-spacing:1px; }
+    .flow { display:flex; align-items:stretch; gap:6px; }
+    .flow .step { flex:1; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 9px; text-align:center; font-size:10.5px; color:#33435a; }
+    .flow .step b { display:block; color:var(--navy); font-size:11px; margin-bottom:2px; }
+    .flow .sep { width:16px; display:grid; place-items:center; color:#9aa9bd; font-size:13px; }
+    .foot { display:flex; justify-content:space-between; color:#93a3b8; font-size:10px; margin-top:10px; }
+    .kpi { position:absolute; right:48px; top:44px; text-align:right; color:var(--muted); font-size:11px; line-height:1.7; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow">INTERVIEWOS · PRODUCT ARCHITECTURE · V3.0</div>
+      <h1>产品架构：AI Hiring OS</h1>
+      <div class="sub">证据优先的全流程招聘系统：以 AI Hiring Team 为前台、Hiring Brain 为大脑、Hiring Core 为招聘主干、管理与信任为底座。不是单点面试工具，也不是自动 AI 面试官。</div>
+    </div>
+    <div class="tag">AI does the work · It shows its work · You make the call</div>
+  </div>
+
+  <div class="layer">
+    <div class="layer-head"><div class="n">1</div><div class="t">用户与场景</div><div class="h">谁在用 · 在哪些入口</div></div>
+    <div class="who-row">
+      <div class="who"><b>候选人</b><span>公共 careers / 投递 / 面试同意 / 撤回</span></div>
+      <div class="who"><b>用人经理</b><span>一句话需求 / 职位审批 / 看流程</span></div>
+      <div class="who"><b>招聘官 Recruiter</b><span>AI Hiring Desk / 寻源 / 筛选 / 排期 / Offer</span></div>
+      <div class="who"><b>面试官 Interviewer</b><span>我的面试 / 证据复核 / Candidate Brief</span></div>
+      <div class="who"><b>租户管理员</b><span>成员 / 设置 / 用量 / 账单 / 审计 / 身份</span></div>
+      <div class="who"><b>平台管理员 / 审计员</b><span>租户经营 / 套餐 / 用量 / 账单；审计只读</span></div>
+    </div>
+  </div>
+
+  <div class="arrows"><span>▼ 前台体验 · 对话 / 任务 / 审批，不是表单</span><span>▼ 数据与决定向下进入招聘主干</span></div>
+
+  <div class="layer">
+    <div class="layer-head"><div class="n">2</div><div class="t">AI Hiring Team（前台 Agent 团队）</div><div class="h">每个 Agent 有输入/输出/人审边界</div></div>
+    <div class="grid g5">
+      <div class="card teal"><div class="ct">Job Intake Agent <span class="pill p0">P0</span></div><div class="cd">一句话 → JD / Rubric / 面试计划 / 渠道文案；批准后才建职位。</div></div>
+      <div class="card"><div class="ct">Sourcing Agent <span class="pill p1">P1</span></div><div class="cd">只检索本租户人才库；输出匹配理由、证据、缺口、触达草稿。<span class="pill p1">已实现</span></div></div>
+      <div class="card"><div class="ct">Screening Agent <span class="pill p1">P1</span></div><div class="cd">对照职位/Rubric 整理匹配证据与缺口；不自动淘汰。<span class="pill p1">已实现</span></div></div>
+      <div class="card"><div class="ct">Interview / Review Agent <span class="pill p0">P0</span></div><div class="cd">会前 briefing、转录、证据提取、Candidate Brief、追问建议；人做最终评分。</div></div>
+      <div class="card"><div class="ct">Recruiter / Copilot <span class="pill p1">P1</span></div><div class="cd">沟通草稿、排期、Offer 草稿、自然语言经营问答；对外动作需人批准。</div></div>
+    </div>
+  </div>
+
+  <div class="arrows"><span>▲ 建议 / 草稿 / 证据</span><span>▼ 人审、审计、权限、租户私有记忆</span></div>
+
+  <div class="layer">
+    <div class="layer-head"><div class="n">3</div><div class="t">Hiring Brain（AI 平台层）</div><div class="h">专用模型 / LLM / 证据 / 记忆 / 评测</div></div>
+    <div class="grid g4">
+      <div class="card"><div class="ct">模型路由</div><div class="cd">Orchestrator / Evidence / Agents 可分别指向不同 LLM；Mock 可全程跑通，真实需密钥。</div></div>
+      <div class="card"><div class="ct">Evidence Engine</div><div class="cd">候选人原话 + 时间戳 + 能力项 + 缺口；引文逐字校验，不编造。</div></div>
+      <div class="card"><div class="ct">Rubric Scorer</div><div class="cd">1–5 行为锚点评分、置信度、不确定性；人工复核才提交。</div></div>
+      <div class="card"><div class="ct">Hiring Memory</div><div class="cd">公司 Rubric / 面试标准 / 历史决策；租户私有，不跨租户训练。</div></div>
+      <div class="card blue"><div class="ct">Agent Runtime</div><div class="cd">工具/权限/状态/审批；每次 agent_run 记录步骤、模型、tokens、成本。</div></div>
+      <div class="card blue"><div class="ct">Model routing config</div><div class="cd">LLM_MODEL_ORCHESTRATOR / EVIDENCE / AGENTS；可观测 agent token 用量。</div></div>
+      <div class="card teal"><div class="ct">评测与信任</div><div class="cd">证据引用准确率、Rubric 一致性、偏见/幻觉测试；暂未做独立专用模型训练。</div></div>
+      <div class="card red"><div class="ct">人工最终判断</div><div class="cd">AI 不输出录用/淘汰；Offer / 对外发送 / 发布必须人批准。</div></div>
+    </div>
+  </div>
+
+  <div class="arrows"><span>▼ 读取职位/申请/会话/证据</span><span>▼ 写入用量、审计、Agent run</span></div>
+
+  <div class="layer">
+    <div class="layer-head"><div class="n">4</div><div class="t">Hiring Core（招聘产品主干）</div><div class="h">P0 招聘核心 + P1 扩展</div></div>
+    <div class="flow">
+      <div class="step"><b>职位 / 需求</b>JD · HC · 审批</div>
+      <div class="sep">→</div>
+      <div class="step"><b>发布与渠道</b>官网 / 微信 / ATS 导入</div>
+      <div class="sep">→</div>
+      <div class="step"><b>申请与候选人</b>careers 投递</div>
+      <div class="sep">→</div>
+      <div class="step"><b>流程阶段</b>初筛 / 面试</div>
+      <div class="sep">→</div>
+      <div class="step"><b>面试与排期</b>提案 → 会话</div>
+      <div class="sep">→</div>
+      <div class="step"><b>面试证据</b>转录 → 评分</div>
+      <div class="sep">→</div>
+      <div class="step"><b>Offer</b>审批 → 发送</div>
+      <div class="sep">→</div>
+      <div class="step"><b>入职 / 数据</b>已入职 · 漏斗</div>
+    </div>
+    <div class="grid g4" style="margin-top:9px">
+      <div class="card"><div class="ct">职位 / 审批 <span class="pill p0">P0</span></div><div class="cd">Job / Requisition / Headcount；发布审批；发布前检查。</div></div>
+      <div class="card"><div class="ct">渠道与申请 <span class="pill p0">P0</span></div><div class="cd">官网/微信可连接；BOSS/猎聘/智联需客户账号与官方 API/合作；ATS 只读同步 + 候选人导入。</div></div>
+      <div class="card"><div class="ct">候选人流程 <span class="pill p0">P0</span></div><div class="cd">new → screening → interview → offer → hired/rejected；公平来源追踪。</div></div>
+      <div class="card"><div class="ct">面试与证据 <span class="pill p0">P0</span></div><div class="cd">排期、同意链接、音频、转录、证据草稿、人工复核、导出、审计。</div></div>
+      <div class="card"><div class="ct">Offer / 排期 <span class="pill p1">P1</span></div><div class="cd">Offer 状态机；面试提案确认成面试会话。</div></div>
+      <div class="card"><div class="ct">人才库 / Sourcing <span class="pill p1">P1</span></div><div class="cd">本租户人才库；Sourcing Agent 只从授权池检索。</div></div>
+      <div class="card"><div class="ct">通知发件箱 <span class="pill p1">P1</span></div><div class="cd">本地 outbox：同意链接、面试邀请；不实际发邮件/短信。</div></div>
+      <div class="card"><div class="ct">招聘数据 <span class="pill p1">P1</span></div><div class="cd">渠道、漏斗、面试官负载、Offer 接受；当前为计数型/基础视图。</div></div>
+    </div>
+  </div>
+
+  <div class="arrows"><span>▼ 所有写操作进入审计</span><span>▼ 权限 / 租户 / 计量 / 身份</span></div>
+
+  <div class="layer" style="margin-bottom:0">
+    <div class="layer-head"><div class="n">5</div><div class="t">管理、计费与信任底座</div><div class="h">平台经营 / 租户管理 / 身份 / 计量</div></div>
+    <div class="grid g4">
+      <div class="card gold"><div class="ct">平台经营 <span class="pill p0">P0</span></div><div class="cd">租户 / 套餐与订阅 / 用量与额度 / 账单与收款 / 平台审计；不读候选人内容。</div></div>
+      <div class="card gold"><div class="ct">租户管理 <span class="pill p0">P0</span></div><div class="cd">成员与角色 / 企业设置 / 用量与账单 / 身份与目录 / 审计导出。</div></div>
+      <div class="card"><div class="ct">计量与额度</div><div class="cd">AI 小时 = 处理音频分钟/60；soft/hard 限额；402 硬停；ASR 分钟 + LLM tokens 内部计量。</div></div>
+      <div class="card"><div class="ct">计费与账本</div><div class="cd">月摊套餐 + AI 超额；发票 / 付款意图 / 收款 / 退款 / ledger；无第三方支付网关。</div></div>
+      <div class="card"><div class="ct">身份与权限</div><div class="cd">租户 RBAC（admin/recruiter/interviewer/observer/auditor）；观察员逐场授权；MFA TOTP。</div></div>
+      <div class="card"><div class="ct">API / 集成</div><div class="cd">带 scope 的 API Key；自建 OIDC（授权码，占位 id_token）；SCIM-like Users；ATS 适配器。</div></div>
+      <div class="card"><div class="ct">审计</div><div class="cd">同意/会话/音频/转录/评估/Agent/支付/订阅；只追加；审计页筛选/导出。</div></div>
+      <div class="card"><div class="ct">合规边界</div><div class="cd">候选人分目的同意、撤回即删除；租户隔离；不跨租户训练；DPA/等保需外部评估。</div></div>
+    </div>
+    <div class="trust" style="margin-top:9px">
+      <div>人做决定</div><div>证据可回溯</div><div>租户私有</div><div>可审计</div><div>可撤回</div><div>权限最小化</div><div>额度可控</div><div>不自动淘汰</div>
+    </div>
+  </div>
+
+  <div class="foot"><span>InterviewOS AI Hiring OS · 产品架构 · 依据当前代码与 v3.0 设计；Mock 与未验证项已标注</span></div>
+</div>
+</body>
+</html>

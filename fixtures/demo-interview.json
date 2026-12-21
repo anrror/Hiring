@@ -1,0 +1,70 @@
+{
+  "title": "演示用面试转录",
+  "note": "仅用于本地 mock ASR 与演示。真实用户录音必须由已配置的 ASR 供应商处理，不能把本 fixture 当真实转录。",
+  "segments": [
+    {
+      "speaker": "interviewer",
+      "channel": "remote",
+      "start_ms": 0,
+      "end_ms": 7600,
+      "text": "请用两分钟讲一个你负责的复杂项目，重点说你遇到的核心问题。",
+      "confidence": 0.98
+    },
+    {
+      "speaker": "candidate",
+      "channel": "remote",
+      "start_ms": 8000,
+      "end_ms": 36000,
+      "text": "我负责一个跨团队的数据平台项目，最早的问题是端到端延迟很高，业务方每天都能感知到卡顿。",
+      "confidence": 0.93
+    },
+    {
+      "speaker": "candidate",
+      "channel": "remote",
+      "start_ms": 36500,
+      "end_ms": 62000,
+      "text": "我先把延迟拆成采集、计算、查询三段，用监控和日志验证假设，最后确认根因在查询层的重复扫描。",
+      "confidence": 0.91
+    },
+    {
+      "speaker": "interviewer",
+      "channel": "remote",
+      "start_ms": 62500,
+      "end_ms": 66500,
+      "text": "方案落地后结果怎么样？",
+      "confidence": 0.97
+    },
+    {
+      "speaker": "candidate",
+      "channel": "remote",
+      "start_ms": 67000,
+      "end_ms": 89000,
+      "text": "我们上线了索引和缓存两层改造，延迟从 2.1 秒降到 650 毫秒，之后又用一周的数据确认没有回退。",
+      "confidence": 0.92
+    },
+    {
+      "speaker": "interviewer",
+      "channel": "remote",
+      "start_ms": 89500,
+      "end_ms": 93500,
+      "text": "过程中团队有分歧吗？",
+      "confidence": 0.97
+    },
+    {
+      "speaker": "candidate",
+      "channel": "remote",
+      "start_ms": 94000,
+      "end_ms": 117000,
+      "text": "有，数据团队担心缓存一致性。我先对齐目标和风险边界，再拿压测数据推动大家形成共识，最后把回滚方案写进了上线清单。",
+      "confidence": 0.9
+    },
+    {
+      "speaker": "candidate",
+      "channel": "remote",
+      "start_ms": 117500,
+      "end_ms": 132000,
+      "text": "如果重来，我会更早让业务方参与验收标准的设计，复盘时也把这个协作问题沉淀成流程。",
+      "confidence": 0.89
+    }
+  ]
+}

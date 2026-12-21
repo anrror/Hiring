@@ -1,0 +1,17 @@
+{
+  "name": "interviewos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "InterviewOS Evidence Core local MVP: consent, capture, transcript, evidence-linked scorecard and audit.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js",
+    "seed": "node scripts/seed-demo.js",
+    "retention": "node scripts/retention.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

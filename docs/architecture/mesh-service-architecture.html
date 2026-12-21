@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InterviewOS · 生产目标技术架构 · Cell-based Mesh</title>
+  <style>
+    :root { --navy:#0b1f3a; --ink:#172033; --muted:#64708a; --line:#dfe7f2; --bg:#f4f7fb; --teal:#0f766e; --teal-soft:#e8f7f3; --gold:#8a5a00; --gold-soft:#fff7e6; --red:#a3281c; --red-soft:#feeceb; --blue-soft:#eaf2ff; --purple:#5b3ea8; --purple-soft:#f1ecfb; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; }
+    body { font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg); }
+    .page { width:1600px; min-height:1800px; padding:38px 46px 28px; background:linear-gradient(180deg,#f7f9fc 0%,#eef3f9 100%); position:relative; }
+    .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .eyebrow { color:var(--teal); font-size:12px; font-weight:800; letter-spacing:2px; }
+    h1 { font-size:30px; color:var(--navy); margin:6px 0 6px; letter-spacing:-0.5px; }
+    .sub { color:var(--muted); font-size:12.5px; max-width:1080px; line-height:1.6; }
+    .tag { background:#fff; border:1px solid var(--line); border-radius:999px; padding:7px 13px; font-size:11.5px; color:var(--navy); font-weight:700; }
+    .tier { background:rgba(255,255,255,.74); border:1px solid var(--line); border-radius:14px; padding:10px 15px 12px; margin-bottom:9px; box-shadow:0 6px 18px rgba(15,23,42,.04); }
+    .tier-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+    .tier-head .n { width:22px; height:22px; border-radius:7px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; display:grid; place-items:center; }
+    .tier-head .t { font-size:12.5px; font-weight:800; color:var(--navy); }
+    .tier-head .h { font-size:10.5px; color:var(--muted); margin-left:auto; }
+    .grid { display:grid; gap:8px; }
+    .g6 { grid-template-columns:repeat(6,1fr); } .g5 { grid-template-columns:repeat(5,1fr); } .g4 { grid-template-columns:repeat(4,1fr); } .g3 { grid-template-columns:repeat(3,1fr); } .g7 { grid-template-columns:repeat(7,1fr); } .g9 { grid-template-columns:repeat(9,1fr); }
+    .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:58px; }
+    .box .bt { font-size:11.5px; font-weight:800; color:var(--navy); margin-bottom:3px; }
+    .box .bd { font-size:10px; color:var(--muted); line-height:1.5; }
+    .box.teal { background:var(--teal-soft); border-color:#bfe6de; }
+    .box.gold { background:var(--gold-soft); border-color:#f0d8ab; }
+    .box.blue { background:var(--blue-soft); border-color:#cbd9f0; }
+    .box.red { background:var(--red-soft); border-color:#f2c6c1; }
+    .box.purple { background:var(--purple-soft); border-color:#d6c8f0; }
+    .mono { font-family:Consolas,"Courier New",monospace; font-size:9.5px; color:#3e5068; }
+    .pill { display:inline-block; font-size:8.5px; font-weight:800; padding:1.5px 6px; border-radius:999px; margin-left:4px; }
+    .p-ctr { background:#0b1f3a; color:#fff; } .p-data { background:#0f766e; color:#fff; } .p-ai { background:#5b3ea8; color:#fff; }
+    .connector { text-align:center; color:#93a3b8; font-size:10px; letter-spacing:1px; margin:0 0 7px; }
+    .cell-wrap { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .cell { border:1.5px solid #bcd2e8; border-radius:12px; padding:9px 10px; background:#fbfdff; }
+    .cell.current { border-color:#0f766e; }
+    .cell-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .cell-head .ct { font-size:11.5px; font-weight:800; color:var(--navy); }
+    .cell-head .badge { font-size:9px; font-weight:800; color:var(--teal); background:var(--teal-soft); border:1px solid #bfe6de; border-radius:999px; padding:2px 7px; }
+    .cell-head .badge.gray { color:#64708a; background:#fff; border-color:var(--line); }
+    .cell-row { display:grid; grid-template-columns:1.15fr 1fr; gap:7px; margin-bottom:6px; }
+    .cell-row:last-child { margin-bottom:0; }
+    .mini { background:#fff; border:1px solid var(--line); border-radius:9px; padding:6px 8px; }
+    .mini .mt { font-size:10px; font-weight:800; color:var(--navy); margin-bottom:2px; }
+    .mini .md { font-size:9px; color:var(--muted); line-height:1.45; }
+    .mesh { background:#eef6ff; border:1px solid #b9d2f5; border-radius:9px; padding:6px 8px; }
+    .mesh .mt { color:#164a8a; }
+    .flow { display:flex; align-items:stretch; gap:5px; }
+    .flow .step { flex:1; background:#fff; border:1px solid var(--line); border-radius:9px; padding:6px 7px; text-align:center; font-size:9.5px; color:#33435a; }
+    .flow .step b { display:block; color:var(--navy); font-size:10px; margin-bottom:2px; }
+    .flow .sep { width:14px; display:grid; place-items:center; color:#9aa9bd; font-size:12px; }
+    .matrix { width:100%; border-collapse:collapse; }
+    .matrix th, .matrix td { border:1px solid var(--line); padding:4px 6px; font-size:9.5px; text-align:left; vertical-align:top; color:#46556d; }
+    .matrix th { background:#f1f5fb; color:var(--navy); font-size:9.5px; }
+    .matrix td:first-child { font-weight:700; color:var(--navy); white-space:nowrap; }
+    .matrix .silo { background:#fbf8ff; }
+    .note-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:7px; }
+    .note { background:#fff; border:1px dashed #cfd9e8; border-radius:9px; padding:7px 9px; font-size:9.5px; color:#46556d; line-height:1.5; }
+    .note b { color:var(--navy); }
+    .foot { display:flex; justify-content:space-between; color:#93a3b8; font-size:9.5px; margin-top:9px; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <div class="eyebrow">INTERVIEWOS · TARGET TECHNICAL ARCHITECTURE · MESH</div>
+      <h1>生产目标架构：Cell-based Service Mesh 多租户平台</h1>
+      <div class="sub">不是把单体拆成微服务再套 Mesh。这里是<strong>Go + DDD 分层 + Cell 故障域 + 零信任服务网格 + 租户上下文强校验 + 分层数据隔离 + 异步 AI 工作流</strong>，面向大规模、多租户、强隔离与可恢复。</div>
+    </div>
+    <div class="tag">Go 1.22+ · DDD 分层 · gRPC 内部 / REST 外部 · Cell = 独立入口 / 服务 / 数据 / 队列 / GPU / 故障域</div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">1</div><div class="t">全局控制面与边缘路由（不承载租户业务数据）</div><div class="h">控制面故障不应拖垮已有租户请求</div></div>
+    <div class="grid g6">
+      <div class="box blue"><div class="bt">Global DNS / Edge Router</div><div class="bd">TLS 终止、WAF、DDoS；按 tenant 路由到 region → home cell；缓存路由，支持 stale-if-error。</div></div>
+      <div class="box blue"><div class="bt">Tenant Placement</div><div class="bd">放置/搬迁/容量/反亲和；大客户独立 Cell；数据驻留与隔离等级决策。</div></div>
+      <div class="box blue"><div class="bt">Tenant Catalog / 配额</div><div class="bd">租户、套餐、特性开关、配额配置、区域；租户解析缓存。</div></div>
+      <div class="box blue"><div class="bt">Identity Provider</div><div class="bd">平台登录、每租户 OIDC/SAML、SCIM、MFA、API Key；短时内部令牌。</div></div>
+      <div class="box blue"><div class="bt">Model / Prompt Registry</div><div class="bd">模型版本、路由策略、提示词与评测集；按租户/区域配置；可回滚。</div></div>
+      <div class="box blue"><div class="bt">Platform Admin / Billing</div><div class="bd">平台经营、聚合用量、账单；只读聚合，默认不读候选人内容。</div></div>
+    </div>
+    <div class="note-row">
+      <div class="note"><b>租户上下文来源：</b>只信已签名 JWT / API Key 绑定的 active tenant；不信任客户端 Header、URL 或 Cookie 里的租户字段。</div>
+      <div class="note"><b>路由缓存：</b>边缘缓存 tenant → home cell 带 TTL；控制面不可用时旧路由继续服务，状态变更按安全策略降级。</div>
+      <div class="note"><b>控制面边界：</b>控制面只拿路由、计费、配额、租户元数据，不复制音频/转录/评分等业务内容。</div>
+      <div class="note"><b>多租户成员：</b>一个用户可属多个租户；JWT 只带当前 active tenant + membership；切换租户重新授权并审计。</div>
+    </div>
+  </div>
+
+  <div class="connector">▼ 按 tenant_id → home_cell 路由；只做跨区管理流量，Cell 间不做同步东西向调用 ▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">2</div><div class="t">Region → Cell（数据驻留与故障域）</div><div class="h">一个 Cell 故障只影响其内租户</div></div>
+    <div class="cell-wrap">
+      <div class="cell current">
+        <div class="cell-head"><div class="ct">◆ Cell A（如 cell-a-01）</div><div class="badge">独立部署 / 升级 / 故障 / 恢复</div></div>
+        <div class="cell-row">
+          <div class="mini"><div class="mt">Ingress + BFF / Public API</div><div class="md">入口校验租户/主机/Token 一致；限流与防滥用；公开 careers 与登录后 BFF 分离；只做编排不持久化业务数据。</div></div>
+          <div class="mesh mini"><div class="mt">Istio ambient（零信任）</div><div class="md">ztunnel：L4 mTLS、工作负载身份、默认拒绝；waypoint：仅需要 L7 授权/路由时启用。</div></div>
+        </div>
+        <div class="mini" style="margin-bottom:6px"><div class="mt">领域服务（无状态、独立伸缩）</div><div class="md">recruiting · interview · evidence · agent · media · transcription · public-api · web-bff · identity · tenant · metering · billing · audit · notification · integration · model-gateway · memory · workflow · platform-api</div></div>
+        <div class="cell-row">
+          <div class="mini"><div class="mt">数据层</div><div class="md">PostgreSQL 分片 + 事务内租户上下文 + RLS；Redis 租户前缀；对象存储按租户；搜索/向量按租户过滤；审计只追加。</div></div>
+          <div class="mini"><div class="mt">异步 + 模型</div><div class="md">Kafka 按租户分区；Temporal 编排长流程；GPU/推理池租户配额；egress gateway 白名单出站。</div></div>
+        </div>
+      </div>
+      <div class="cell">
+        <div class="cell-head"><div class="ct">◆ Cell B（如 cell-b-01）</div><div class="badge gray">独立故障域</div></div>
+        <div class="cell-row">
+          <div class="mini"><div class="mt">独立入口 / Mesh 控制面</div><div class="md">不共享 Ingress、数据库、Kafka、对象存储、GPU、Mesh 信任域。</div></div>
+          <div class="mesh mini"><div class="mt">独立数据与密钥</div><div class="md">不同分片/桶/主题/密钥；Pooled 租户只属于一个 Home Cell。</div></div>
+        </div>
+        <div class="cell-row">
+          <div class="mini"><div class="mt">独立容量预算</div><div class="md">CPU/内存/DB 连接/队列/GPU 水位；到阈值停止接新租户或拆分。</div></div>
+          <div class="mini"><div class="mt">独立恢复/升级</div><div class="md">Cell 级发布、回滚、疏散、租户搬迁；大客户可独立 Cell（Silo）。</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector">▼ 每个服务独占自己的数据；跨域只走 API / 事件 / 工作流，不做共享库表 ▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">3</div><div class="t">服务边界与数据所有权</div><div class="h">按领域和伸缩需求拆，不按表拆</div></div>
+    <div class="grid g7">
+      <div class="box teal"><div class="bt">public-api / web-bff</div><div class="bd">公开 careers、同意、申请；登录后页面聚合与上传签名。强限流。</div></div>
+      <div class="box"><div class="bt">identity / tenant</div><div class="bd">登录、MFA、SSO/SCIM、角色；租户目录、套餐、配额、放置元数据。</div></div>
+      <div class="box"><div class="bt">recruiting / interview</div><div class="bd">职位/渠道/候选人/申请/Offer/人才库；会话/排期/观察员/同意状态。</div></div>
+      <div class="box"><div class="bt">media / transcription</div><div class="bd">上传、对象元数据、病毒扫描；ASR 任务、转录、segments；异步重试。</div></div>
+      <div class="box purple"><div class="bt">evidence / agent / memory</div><div class="bd">Rubric、评分草稿、人工复核；Agent run、工具调用；租户私有记忆与向量。 <span class="pill p-ai">AI</span></div></div>
+      <div class="box purple"><div class="bt">model-gateway</div><div class="bd">LLM/ASR 路由、配额、脱敏、成本计量；密钥只存 KMS。 <span class="pill p-ai">AI</span></div></div>
+      <div class="box gold"><div class="bt">metering / billing / audit</div><div class="bd">用量事件/额度租约；发票/付款/退款/账本；只追加审计与导出。</div></div>
+    </div>
+    <div class="grid g4" style="margin-top:8px">
+      <div class="box"><div class="bt">notification / integration</div><div class="bd">通知模板/发件箱/投递重试；ATS/平台/日历连接器、同步光标、外部 ID 映射。</div></div>
+      <div class="box"><div class="bt">workflow</div><div class="bd">Temporal 长流程：转写→证据→Agent→人工复核→导出；重试/超时/补偿；payload 仅引用 ID。</div></div>
+      <div class="box"><div class="bt">platform-api</div><div class="bd">平台经营/租户管理/聚合用量/平台审计；不读候选人内容，仅聚合与元数据。</div></div>
+      <div class="box"><div class="bt">数据规则</div><div class="bd">服务间不得共享数据库；事件带 tenant envelope；所有调用可追踪 request/trace；缺失租户上下文失败关闭。</div></div>
+    </div>
+  </div>
+
+  <div class="connector">▼ 主链路同步短调用；长耗时全部异步化 ▼</div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">4</div><div class="t">请求链路与异步处理</div><div class="h">同步只做可感知的短操作</div></div>
+    <div class="flow">
+      <div class="step"><b>Client</b>TLS / WAF</div>
+      <div class="sep">→</div>
+      <div class="step"><b>Edge</b>tenant→cell 路由</div>
+      <div class="sep">→</div>
+      <div class="step"><b>Ingress</b>JWT / API Key / 限流</div>
+      <div class="sep">→</div>
+      <div class="step"><b>BFF / API</b>租户上下文 / 权限</div>
+      <div class="sep">→</div>
+      <div class="step"><b>Service</b>mTLS + 资源授权</div>
+      <div class="sep">→</div>
+      <div class="step"><b>DB</b>SET LOCAL + RLS</div>
+      <div class="sep">→</div>
+      <div class="step"><b>Response</b>审计 / 计量</div>
+    </div>
+    <div class="grid g4" style="margin-top:8px">
+      <div class="box blue"><div class="bt">事务 Outbox</div><div class="bd">业务写与事件写同事务；投递到 Kafka，避免双写丢失。</div></div>
+      <div class="box blue"><div class="bt">Kafka 事件总线</div><div class="bd">按 tenant 分区；envelope 校验；DLQ 隔离；重放与幂等；租户公平消费。</div></div>
+      <div class="box blue"><div class="bt">Temporal 工作流</div><div class="bd">媒体→ASR→证据→Agent→提醒→导出；超时/重试/补偿；长任务不占请求线程。</div></div>
+      <div class="box blue"><div class="bt">Model Gateway / Egress</div><div class="bd">租户配额与限流；AI 供应商白名单；数据最小化；供应商密钥 KMS 引用；故障熔断。</div></div>
+    </div>
+    <div class="note-row">
+      <div class="note"><b>禁止：</b>同步请求里执行长 ASR/LLM/导出；共享数据库连接跨域直接读写；把原始音频/转录全文塞进工作流历史。</div>
+      <div class="note"><b>幂等：</b>tenant + business id + attempt 作为幂等键；外部供应商任务可查询/取消；重复投递不重复计费。</div>
+      <div class="note"><b>失败：</b>释放租约；保留已同意记录/已上传音频；标记失败可重试；DLQ/人工介入；不让失败影响其他租户。</div>
+      <div class="note"><b>Mesh 角色：</b>mtls/默认拒绝只解决“谁能调谁”；业务授权/租户归属在服务层和 DB 层再次校验。</div>
+    </div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">5</div><div class="t">租户隔离分层矩阵</div><div class="h">Pooled / Bridge / Silo 可混合；按客户价值升级</div></div>
+    <table class="matrix">
+      <thead><tr><th>隔离层</th><th>Standard · Pooled</th><th>Bridge</th><th>Enterprise · Silo</th><th>必须验证</th></tr></thead>
+      <tbody>
+        <tr><td>身份/授权</td><td>JWT 租户 + RBAC + 资源所有权</td><td>同左</td><td>同左 + 独立 CISO/合规流程</td><td>跨租户 token/IDOR 被拒；切换租户重新授权</td></tr>
+        <tr><td>网络</td><td>mTLS STRICT + 默认拒绝 + 出口白名单</td><td>同左</td><td>独立 Cell/网络策略；专属 egress</td><td>非授权调用被拒；无公网直连</td></tr>
+        <tr><td>计算</td><td>共享 Pod + 租户配额/公平队列</td><td>共享 Pod + 独立配额</td><td>独立 Cell/节点池/GPU</td><td>单租户打满不拖垮其他租户</td></tr>
+        <tr><td>数据库</td><td>共享表 + RLS；事务内租户上下文；禁止 BYPASSRLS</td><td>独立 schema/database 或独立分片</td><td>独立集群 + 客户密钥</td><td>无上下文查询失败；直接 SQL 越权 0 行</td></tr>
+        <tr><td>缓存</td><td>key 带 tenant 前缀 + Cell 隔离</td><td>独立前缀/实例</td><td>独立实例</td><td>不串 key；不作为数据源</td></tr>
+        <tr><td>队列/事件</td><td>按租户分区 + 公平调度 + DLQ 隔离</td><td>同左 + 更高配额</td><td>独立 topic/namespace</td><td>消息始终带并校验 tenant</td></tr>
+        <tr><td>对象存储</td><td>独立桶/前缀 + 短时签名 URL + 扫描</td><td>独立前缀/桶</td><td>独立桶 + BYOK</td><td>越权 URL 失效；生命周期与删除</td></tr>
+        <tr><td>搜索/向量</td><td>按 Cell 索引 + 强制租户过滤</td><td>独立索引/命名空间</td><td>独立向量库</td><td>检索结果 0 跨租户；embedding 可删</td></tr>
+        <tr><td>AI/模型</td><td>网关租户配额 + 不跨租户 prompt/cache</td><td>同左 + 路由策略</td><td>专属推理/BYOK</td><td>供应商治理；模型不训练于未授权数据</td></tr>
+        <tr><td>可观测</td><td>租户标记 + 日志脱敏 + 采样</td><td>同左</td><td>独立日志流</td><td>日志/trace 无 PII、密钥、转录</td></tr>
+        <tr><td>审计</td><td>只追加 + 租户隔离 + 哈希链</td><td>同左</td><td>独立 WORM/归档</td><td>不可篡改；平台/租户查询域隔离</td></tr>
+        <tr><td class="silo">计费</td><td>租户用量/账单隔离</td><td>同左</td><td>独立账本/对账</td><td>不串账；计量可追溯、可对账</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">6</div><div class="t">横向能力与迁移路径</div><div class="h">安全 / 可观测 / 容量 / 实施顺序</div></div>
+    <div class="grid g5">
+      <div class="box red"><div class="bt">安全与合规</div><div class="bd">SPIFFE 工作负载身份；KMS/Secrets Manager；短期凭证；默认拒绝；出口固定；特权访问审批；DPA/数据驻留；删除权编排。</div></div>
+      <div class="box teal"><div class="bt">可观测与 SLO</div><div class="bd">OTel traces/metrics/logs 贯穿 Mesh/服务/Kafka/Temporal；按租户/Cell 看板；burn-rate 告警；租户隔离测试作为发布门禁。</div></div>
+      <div class="box gold"><div class="bt">容量与公平性</div><div class="bd">Cell 安全水位留 30% 余量；租户级入口限流、DB 连接池、队列权重、GPU/模型并发；热点租户迁移独立 shard/Cell。</div></div>
+      <div class="box blue"><div class="bt">可靠性</div><div class="bd">多副本 + PDB；DB failover/PITR；Kafka/Temporal 重试与 DLQ；Cell/Region DR 演练；发布按 Cell/租户灰度、可回滚。</div></div>
+      <div class="box purple"><div class="bt">成本</div><div class="bd">AI 小时/Token/GPU 秒/存储/请求计量；模型路由与缓存；租户/Cell 成本账单；硬配额准入前保证。</div></div>
+    </div>
+    <div class="flow" style="margin-top:8px">
+      <div class="step"><b>0 · 基线与门禁</b>固定 tenant 边界；跨租户负向测试；数据所有权清单；容量模型。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>1 · 平台化</b>PostgreSQL + RLS；K8s + 入口 + Istio L4；KMS/Secrets；OTel；GitOps。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>2 · 边界分离</b>public-api / web-bff / identity / tenant 独立；边缘租户路由与限流。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>3 · 异步优先</b>媒体/ASR/证据/Agent 走 outbox → Kafka → Temporal；公平队列。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>4 · 领域拆分</b>recruiting/interview 按领域拆；无常跨域 SQL；事件/补偿。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>5 · Cell 化</b>Cell 部署、租户 placement、分片、Silo 试点；DR 演练。</div>
+      <div class="sep">→</div>
+      <div class="step"><b>6 · 规模化</b>多 Region、BYOK、自动搬迁、成本与合规持续运营。</div>
+    </div>
+    <div class="note-row">
+      <div class="note"><b>不默认双活：</b>标准租户优先 Active-Passive/跨区备份；写路径跨区双活只在明确必要性下做，避免一致性复杂度。</div>
+      <div class="note"><b>Mesh 不包治百病：</b>Mesh + 网络策略只防网络面；漏 filter/IDOR 必须靠 RLS、服务授权、测试和审计兜底。</div>
+      <div class="note"><b>当前仓库：</b>单体 MVP 是迁移起点；不把单进程共享 SQLite 直接部署给多租户客户。</div>
+      <div class="note"><b>硬门禁：</b>没有跨租户负向测试、RLS 验证、Cell 故障演练，不接企业/敏感客户。</div>
+    </div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-head"><div class="n">7</div><div class="t">Go + DDD 代码分层（每个服务相同骨架）</div><div class="h">依赖只能向内 / 领域无框架依赖</div></div>
+    <div class="flow">
+      <div class="step"><b>transport</b>HTTP REST / gRPC<br/>鉴权、解码、错误映射</div>
+      <div class="sep">→</div>
+      <div class="step"><b>application</b>用例 / 事务边界<br/>Principal + tenant 校验</div>
+      <div class="sep">→</div>
+      <div class="step"><b>domain</b>聚合 / 值对象 / 状态机<br/>Repository 端口 / 领域事件</div>
+      <div class="sep">←</div>
+      <div class="step"><b>adapters</b>pgx + RLS / Kafka Outbox<br/>对象存储 / 模型网关 / Temporal</div>
+    </div>
+    <div class="note-row">
+      <div class="note"><b>依赖方向：</b>transport → application → domain；adapters 实现 domain 端口。domain 不 import HTTP、pgx、Kafka、LLM SDK。CI 用 import 规则检查。</div>
+      <div class="note"><b>事务与租户：</b>显式 UnitOfWork；事务内 SET LOCAL app.tenant_id；PgBouncer 事务池下绝不用会话级租户变量；业务角色无 owner/BYPASSRLS。</div>
+      <div class="note"><b>一致性：</b>业务写 + outbox 同事务；Kafka 异步投递；Temporal 编排长流程；消费者按 tenant 分区并幂等；payload 只放引用 ID。</div>
+      <div class="note"><b>目前仓库：</b>go/internal 已落地 tenant/auth 上下文 + interview domain/application/memory adapter；测试覆盖越租户拒绝、非法状态机、角色拒绝与缺失上下文失败关闭。</div>
+    </div>
+  </div>
+  <div class="foot"><span>InterviewOS · 生产目标技术架构 · Cell-based Service Mesh · 租户隔离分层 · 异步 AI 工作流</span></div>
+</div>
+</body>
+</html>
